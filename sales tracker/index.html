@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Performance Tracker</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Sales Performance Tracker</h1>
+            <p class="subtitle">Track and analyze sales performance across multiple outlets and products</p>
+        </div>
+        
+        <div class="main-card">
+            <div class="section-title">Add New Entry</div>
+            
+            <div class="info-box">
+                <strong>Target Calculation:</strong> 7 tins per day for ANY combination of Diabetasol A, Diabetasol V, or Entrasol. 
+                Total Target = Working Days × 7 tins
+            </div>
+            
+            <div class="controls">
+                <div class="input-group">
+                    <label>Sales Person Name</label>
+                    <input type="text" id="salesPerson" placeholder="Enter name">
+                </div>
+                
+                <div class="input-group">
+                    <label>Month</label>
+                    <input type="month" id="month" value="">
+                </div>
+                
+                <div class="input-group">
+                    <label>Number of Outlets</label>
+                    <input type="number" id="outlets" placeholder="Outlets worked" min="1">
+                </div>
+                
+                <div class="input-group">
+                    <label>Diabetasol Sweetener</label>
+                    <input type="number" id="sweetener" placeholder="Units sold" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label>Diabetasol V</label>
+                    <input type="number" id="diabetasolV" placeholder="Units sold" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label>Diabetasol A</label>
+                    <input type="number" id="diabetasolA" placeholder="Units sold" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label>Entrasol</label>
+                    <input type="number" id="entrasol" placeholder="Units sold" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label>Diabetasol 180g Pack</label>
+                    <input type="number" id="pack180g" placeholder="Units sold" min="0">
+                </div>
+                
+                <div class="input-group">
+                    <label>Working Days</label>
+                    <input type="number" id="workingDays" placeholder="Number of days worked" min="1">
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-add" onclick="addEntry()">➕ Add Entry</button>
+                <button class="btn-manage" onclick="openOutletManagementModal()">🏪 Manage Outlets</button>
+                <button class="btn-outlet" onclick="openOutletModal()">📈 Add Outlet Performance</button>
+                <button class="btn-export" onclick="exportToExcel()">📥 Export to Excel</button>
+                <button class="btn-clear" onclick="clearAllData()">🗑️ Clear All Data</button>
+            </div>
+        </div>
+        
+        <div class="main-card">
+            <div class="section-title">Performance Data</div>
+            
+            <div class="filter-section">
+                <div class="filter-group">
+                    <label>Filter by Month:</label>
+                    <select id="filterMonth" onchange="filterData()">
+                        <option value="">All Months</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Filter by Person:</label>
+                    <select id="filterPerson" onchange="filterData()">
+                        <option value="">All Persons</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label>Filter by Outlet:</label>
+                    <select id="filterOutlet" onchange="filterData()">
+                        <option value="">All Outlets</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="tableWrapper">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                    </svg>
+                    <h3>No Data Yet</h3>
+                    <p>Add your first sales entry to get started</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="summary-section">
+            <h2>📈 Performance Summary</h2>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Total Entries</h3>
+                    <div class="value" id="totalEntries">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Sales</h3>
+                    <div class="value" id="totalSalesSum">0</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Average Achievement</h3>
+                    <div class="value" id="avgAchievement">0%</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Best Performer</h3>
+                    <div class="value" id="bestPerformer">-</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="rankings-section">
+            <h2>🏆 Top 3 Performers by Product</h2>
+            <div class="product-rankings" id="productRankings">
+                <div class="empty-state" style="grid-column: 1/-1;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    <p>Rankings will appear once you add sales data</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- All Modals Here -->
+    <div id="outletManagementModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🏪 Outlet Management</h2>
+                <button class="close" onclick="closeModal('outletManagementModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="section-title">Add New Outlet</div>
+                
+                <div class="controls">
+                    <div class="input-group">
+                        <label>Outlet Name *</label>
+                        <input type="text" id="outletName" placeholder="Enter outlet name">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Outlet Code</label>
+                        <input type="text" id="outletCode" placeholder="Enter outlet code">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Location/Address</label>
+                        <input type="text" id="outletLocation" placeholder="Enter location">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Contact Person</label>
+                        <input type="text" id="outletContact" placeholder="Enter contact person">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Phone Number</label>
+                        <input type="tel" id="outletPhone" placeholder="Enter phone number">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" id="outletEmail" placeholder="Enter email">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Outlet Type</label>
+                        <select id="outletType">
+                            <option value="">Select type</option>
+                            <option value="Pharmacy">Pharmacy</option>
+                            <option value="Hospital">Hospital</option>
+                            <option value="Clinic">Clinic</option>
+                            <option value="Retail Store">Retail Store</option>
+                            <option value="Supermarket">Supermarket</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>Status</label>
+                        <select id="outletStatus">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Pending">Pending</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="input-group" style="margin-bottom: 20px;">
+                    <label>Additional Notes</label>
+                    <textarea id="outletNotes" placeholder="Enter any additional notes about the outlet"></textarea>
+                </div>
+                
+                <div class="button-group">
+                    <button class="btn-add" onclick="addOutlet()">➕ Add Outlet</button>
+                    <button class="btn-clear" onclick="clearOutletForm()">🔄 Clear Form</button>
+                </div>
+                
+                <div class="section-title" style="margin-top: 40px;">Existing Outlets</div>
+                
+                <div id="outletsList">
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                        </svg>
+                        <h3>No Outlets Added Yet</h3>
+                        <p>Add your first outlet using the form above</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Salesperson Modal -->
+    <div id="salespersonModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Salesperson Details</h2>
+                <button class="close" onclick="closeModal('salespersonModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs">
+                    <div class="tab active" onclick="openTab(event, 'monthly')">Monthly Summary</div>
+                    <div class="tab" onclick="openTab(event, 'daily')">Daily Performance</div>
+                    <div class="tab" onclick="openTab(event, 'outlets')">Outlet Details</div>
+                </div>
+                
+                <div id="monthly" class="tab-content active">
+                    <div class="monthly-summary" id="monthlySummary"></div>
+                    <div class="monthly-chart">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+                
+                <div id="daily" class="tab-content">
+                    <div class="quick-outlet-add" id="quickOutletAdd" style="display: none;">
+                        <h3>⚠️ No Outlets Available</h3>
+                        <p>You need to add outlets first before adding daily performance data.</p>
+                        <div class="quick-outlet-form">
+                            <div class="input-group">
+                                <label>Quick Add Outlet</label>
+                                <input type="text" id="quickOutletName" placeholder="Enter outlet name">
+                            </div>
+                            <button class="btn-quick-add" onclick="quickAddOutlet()">Add Outlet</button>
+                        </div>
+                    </div>
+                    
+                    <div class="daily-entry-form" id="dailyEntryForm">
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" id="dailyDate">
+                        </div>
+                        <div class="input-group">
+                            <label>Outlet</label>
+                            <select id="dailyOutlet">
+                                <option value="">Select Outlet</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Diabetasol V</label>
+                            <input type="number" id="dailyDiabetasolV" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Diabetasol A</label>
+                            <input type="number" id="dailyDiabetasolA" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Entrasol</label>
+                            <input type="number" id="dailyEntrasol" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Sweetener</label>
+                            <input type="number" id="dailySweetener" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Dsol 180g Pack</label>
+                            <input type="number" id="dailyPack180g" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>&nbsp;</label>
+                            <button onclick="addDailyEntry()">Add Daily Entry</button>
+                        </div>
+                    </div>
+                    <div class="daily-entries" id="dailyEntries"></div>
+                </div>
+                
+                <div id="outlets" class="tab-content">
+                    <div id="outletDetails"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Edit Daily Entry Modal -->
+    <div id="editDailyEntryModal" class="edit-modal">
+        <div class="edit-modal-content">
+            <div class="edit-modal-header">
+                <h3>Edit Daily Entry</h3>
+                <button class="close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="edit-modal-body">
+                <div class="controls">
+                    <div class="input-group">
+                        <label>Date</label>
+                        <input type="date" id="editDailyDate">
+                    </div>
+                    <div class="input-group">
+                        <label>Outlet</label>
+                        <select id="editDailyOutlet">
+                            <option value="">Select Outlet</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Diabetasol V</label>
+                        <input type="number" id="editDailyDiabetasolV" placeholder="Units sold" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Diabetasol A</label>
+                        <input type="number" id="editDailyDiabetasolA" placeholder="Units sold" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Entrasol</label>
+                        <input type="number" id="editDailyEntrasol" placeholder="Units sold" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Sweetener</label>
+                        <input type="number" id="editDailySweetener" placeholder="Units sold" min="0">
+                    </div>
+                    <div class="input-group">
+                        <label>Dsol 180g Pack</label>
+                        <input type="number" id="editDailyPack180g" placeholder="Units sold" min="0">
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn-add" onclick="updateDailyEntry()">Update Entry</button>
+                    <button class="btn-clear" onclick="closeEditModal()">Cancel</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Outlet Performance Modal -->
+    <div id="outletModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="outletModalTitle">Outlet Performance</h2>
+                <button class="close" onclick="closeModal('outletModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="warning-box" id="outletWarning" style="display: none;">
+                    <strong>No outlets available!</strong> Please add outlets first using the "Manage Outlets" button.
+                </div>
+                
+                <div id="outletSelection" style="display: none;">
+                    <div class="section-title">Select Outlet</div>
+                    <div class="controls">
+                        <div class="input-group" style="grid-column: span 2;">
+                            <label>Choose Outlet</label>
+                            <select id="selectOutletForPerformance" onchange="loadOutletPerformance()">
+                                <option value="">Select an outlet to view performance</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tabs" id="outletTabs" style="display: none;">
+                    <div class="tab active" onclick="openOutletTab(event, 'outletSummary')">Summary</div>
+                    <div class="tab" onclick="openOutletTab(event, 'outletDaily')">Daily Performance</div>
+                    <div class="tab" onclick="openOutletTab(event, 'outletSalespersons')">Salespersons</div>
+                </div>
+                
+                <div id="outletSummary" class="tab-content active">
+                    <div class="outlet-summary-card">
+                        <h3>Outlet Performance Summary</h3>
+                        <div class="outlet-metrics" id="outletMetrics"></div>
+                    </div>
+                    <div class="outlet-day-grid" id="outletDayGrid"></div>
+                </div>
+                
+                <div id="outletDaily" class="tab-content">
+                    <div class="daily-entry-form">
+                        <div class="input-group">
+                            <label>Date</label>
+                            <input type="date" id="outletDailyDate">
+                        </div>
+                        <div class="input-group">
+                            <label>Sales Person</label>
+                            <select id="outletDailySalesperson">
+                                <option value="">Select Salesperson</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Diabetasol V</label>
+                            <input type="number" id="outletDailyDiabetasolV" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Diabetasol A</label>
+                            <input type="number" id="outletDailyDiabetasolA" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Entrasol</label>
+                            <input type="number" id="outletDailyEntrasol" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Sweetener</label>
+                            <input type="number" id="outletDailySweetener" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>Dsol 180g Pack</label>
+                            <input type="number" id="outletDailyPack180g" placeholder="Units sold" min="0">
+                        </div>
+                        <div class="input-group">
+                            <label>&nbsp;</label>
+                            <button onclick="addOutletDailyEntry()">Add Daily Entry</button>
+                        </div>
+                    </div>
+                    <div class="daily-entries" id="outletDailyEntries"></div>
+                </div>
+                
+                <div id="outletSalespersons" class="tab-content">
+                    <div id="outletSalespersonsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Success Message -->
+    <div id="successMessage" class="success-message">
+        Data sent to boss successfully!
+    </div>
+    
+    <!-- External Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
